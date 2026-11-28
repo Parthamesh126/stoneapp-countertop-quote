@@ -1,76 +1,254 @@
-# Draw a counter, quote a counter
+# StoneApp – Countertop Configurator & Quote Estimator
 
-A countertop quoting prototype built from the supplied starter project. It lets a user create a job, configure a rectangle/L/U countertop, see a live SVG top-view preview and itemized estimate, and save/reload the latest design.
+A full-stack countertop configuration and pricing application that allows users to design countertop layouts, customize materials and finishes, visualize dimensions, and generate an itemized price estimate.
+
+Built using **React, TypeScript, ASP.NET Core 8, Entity Framework Core and SQLite**.
+
+## Application Preview
+
+### Rectangle Countertop
+![Rectangle countertop configuration](screenshots/01-rectangle-quote.png)
+
+### L-Shaped Countertop
+![L-shaped countertop configuration](screenshots/02-l-shape.png)
+
+### U-Shaped Countertop with Waterfall
+![U-shaped countertop configuration](screenshots/03-u-shape-waterfall.png)
 
 ## Features
 
-- Rectangle, L-shaped and U-shaped layouts with editable inch dimensions.
-- SVG preview with dimension annotations and sink symbols.
-- Granite, quartz and marble material options.
-- Standard/eased, bullnose, beveled and waterfall edge options.
-- Eased, rounded and mitered corner finishes; zero, one or two sink cutouts.
-- Waterfall end-panel quantity (one or two) with per-panel pricing.
-- Live area, perimeter and itemized quote calculation.
-- Save/reload design configuration with the existing job API and SQLite database.
-- Pricing assumptions and source links in `docs/PRICING_RESEARCH.md`.
+### Countertop Design
+- Configure Rectangle, L-shaped and U-shaped countertops.
+- Edit countertop dimensions in inches.
+- Interactive SVG top-view visualization.
+- Dimension annotations and sink placement.
+- Live area and perimeter calculations.
 
-## Tech stack
+### Material & Finish Customization
+- Materials: Granite, Quartz and Marble.
+- Edge profiles: Standard/Eased, Bullnose, Beveled and Waterfall.
+- Corner finishes: Eased, Rounded and Mitered.
+- Configure zero, one or two sink cutouts.
+- Select one or two waterfall end panels.
 
-- Frontend: React 18, TypeScript, Vite, React Router and TanStack Query.
-- Backend: ASP.NET Core 8 / C# with Entity Framework Core
-- Persistence: SQLite.
-- Drawing: SVG.
+### Pricing Engine
+- Material-based installed pricing.
+- Edge upgrade calculations.
+- Corner finishing charges.
+- Sink cutout pricing.
+- Waterfall end-panel pricing.
+- Itemized quote with live price updates.
 
-## Run locally
+### Job Management & Persistence
+- Create and manage countertop jobs.
+- Save countertop configurations.
+- Restore saved designs when reopening a job.
+- Persist configuration data using ASP.NET Core and SQLite.
 
-Requirements: .NET SDK 8 or newer, Node.js 20.19+ or 22.12+, npm.
+## Technology Stack
 
-Open two terminals from the project root.
+| Layer | Technologies |
+|---|---|
+| Frontend | React 18, TypeScript, Vite |
+| UI & Drawing | SVG, CSS |
+| Routing | React Router |
+| Data Fetching | TanStack Query |
+| Backend | ASP.NET Core 8, C# |
+| ORM | Entity Framework Core |
+| Database | SQLite |
+| Testing | .NET Tests, Node.js Test Runner |
+| Containerization | Docker, Docker Compose |
 
-**API**
+## Architecture
+
+The application follows a frontend/backend architecture.
+
+```text
+                 User
+                  |
+                  v
+       React + TypeScript Frontend
+                  |
+          REST API Requests
+                  |
+                  v
+          ASP.NET Core 8 API
+                  |
+                  v
+         Entity Framework Core
+                  |
+                  v
+               SQLite
+```
+
+The frontend handles countertop configuration, SVG visualization and pricing calculations. The backend exposes REST APIs and persists job and countertop configuration data.
+
+## Project Structure
+
+```text
+stoneapp-countertop-quote/
+│
+├── backend/
+│   ├── CounterQuote.Api/
+│   │   ├── Controllers/
+│   │   ├── Data/
+│   │   ├── Migrations/
+│   │   ├── Models/
+│   │   └── Program.cs
+│   │
+│   ├── CounterQuote.Api.Tests/
+│   └── CounterQuote.sln
+│
+├── frontend/
+│   ├── src/
+│   │   ├── features/
+│   │   │   └── countertop/
+│   │   ├── pages/
+│   │   ├── api.ts
+│   │   └── index.css
+│   ├── scripts/
+│   └── package.json
+│
+├── docs/
+│   └── PRICING_RESEARCH.md
+│
+├── screenshots/
+│
+├── data/
+├── ANSWERS.md
+├── DEVELOPMENT.md
+├── docker-compose.yml
+└── README.md
+```
+
+## Getting Started
+
+### Prerequisites
+
+- .NET SDK 8 or newer
+- Node.js 20.19+ or 22.12+
+- npm
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Parthamesh126/stoneapp-countertop-quote.git
+
+cd stoneapp-countertop-quote
+```
+
+### 2. Start the Backend
+
+Open a terminal:
 
 ```bash
 cd backend/CounterQuote.Api
+
+dotnet restore
+
 dotnet run
 ```
 
-API: `http://localhost:5080` · Swagger: `http://localhost:5080/swagger`
+Backend API:
 
-**Frontend**
+`http://localhost:5080`
+
+Swagger API documentation:
+
+`http://localhost:5080/swagger`
+
+### 3. Start the Frontend
+
+Open another terminal from the project root:
 
 ```bash
 cd frontend
+
 npm install
+
 npm run dev
 ```
 
-Open `http://localhost:5173`.
+Frontend application:
 
-The API applies EF Core migrations on startup. SQLite data is stored in `data/app.db` and is created on first run.
+`http://localhost:5173`
 
-## Verify
+The backend applies EF Core migrations on startup. The SQLite database is created automatically when the application runs.
+
+## Running Tests
+
+### Backend Tests
+
+From the `backend` directory:
 
 ```bash
-# backend folder
 dotnet test
+```
 
-# frontend folder
+### Frontend Pricing Tests
+
+From the `frontend` directory:
+
+```bash
 npm run test:pricing
+```
+
+### Frontend Production Build
+
+```bash
 npm run build
 ```
 
-Or run the supplied Docker setup from the project root:
+## Pricing Methodology
 
-```bash
-docker compose up --build
-```
+The pricing engine uses illustrative USD assumptions based on countertop pricing research.
 
-## Pricing model and limitations
+The estimate considers:
 
-The installed base rates are demonstration assumptions in USD. They assume material, standard fabrication, a standard eased edge and normal installation are bundled. Edge upgrades, waterfall end panels, non-standard corner finishes and sink cutouts are itemized. See `docs/PRICING_RESEARCH.md` for source links, calculation units and caveats.
+- Countertop area and material-specific installed base rates.
+- Upgraded edge finishing.
+- Waterfall end panels.
+- Non-standard corner finishes.
+- Additional sink cutouts.
 
-This is a conceptual estimator, not a fabrication drawing or final quote. It currently approximates chargeable upgraded edge length using the full polygon outline. It does not model slab nesting/yield, seams, backsplash, site-specific templating, plumbing, demolition or tax. Actual exposed edges, dimensions and prices must be confirmed by a fabricator.
+The first standard sink cutout is included in the base pricing assumption.
 
-## Assignment response
+Research sources, calculation assumptions and pricing limitations are documented in:
 
-See `ANSWERS.md` for research, pricing rationale, AI usage, omissions, setup instructions and the required screenshot checklist. See ANSWERS.md for the completed assignment responses and screenshots/ for the three application screenshots.
+[`docs/PRICING_RESEARCH.md`](docs/PRICING_RESEARCH.md)
+
+## Known Limitations
+
+This project is a conceptual countertop estimator, not a fabrication-ready drawing or final supplier quote.
+
+Current limitations include:
+
+- Illustrative pricing assumptions rather than verified supplier rates.
+- Full polygon outline used as a proxy for chargeable upgraded edge length.
+- No slab nesting, waste or material yield calculations.
+- No seam planning or backsplash configuration.
+- No site-specific templating, plumbing, demolition or tax calculations.
+
+Actual dimensions, exposed edges and prices should be verified by a countertop fabricator.
+
+## Future Improvements
+
+- Segment-level exposed-edge selection.
+- Advanced countertop geometry and angled layouts.
+- Slab optimization and material waste calculations.
+- Seam planning and backsplash support.
+- Sink and cooktop templates.
+- Fabricator-managed pricing configuration.
+- Additional validation and automated tests.
+
+## Author
+
+**Prathmesh Sudhakar Kanher**
+
+Software Engineer | Full Stack Development
+
+GitHub: [@Parthamesh126](https://github.com/Parthamesh126)
+
+---
+
+*Built as a full-stack countertop configuration and estimation project using React, TypeScript and ASP.NET Core.*
